@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>ito友達オンライン</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  :root{
+    --bg:#e9ebff; --bg2:#dfe6ff; --card:#ffffff; --card2:#f4f5ff;
+    --ink:#1d1d3d; --sub:#5b5b7d; --line:#d7d9f2;
+    --coral:#ff5468; --coral-d:#e23a4f; --teal:#00a99a; --yellow:#ffc531;
+    --violet:#6c5ce7; --shadow:0 6px 0 rgba(29,29,61,.14);
+    --input:#ffffff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#12122b; --bg2:#191938; --card:#1f1f42; --card2:#262650;
+      --ink:#f2f2ff; --sub:#b9b9d9; --line:#3a3a6e;
+      --shadow:0 6px 0 rgba(0,0,0,.35); --input:#171734;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"M PLUS Rounded 1c",system-ui,sans-serif;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(255,197,49,.35), transparent 34%),
+      radial-gradient(circle at 92% 18%, rgba(0,169,154,.28), transparent 36%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select{font:inherit;color:inherit}
+  button{min-height:44px;cursor:pointer}
+  input{min-height:48px}
+  .wrap{max-width:880px;margin:0 auto;padding:18px 14px 42px}
+  h1,h2,h3{font-family:"Zen Maru Gothic","M PLUS Rounded 1c",sans-serif;margin:0}
+  .hero{text-align:center;padding:10px 4px 4px}
+  .thread{display:flex;align-items:center;gap:0;justify-content:center;margin:2px auto 10px;max-width:520px}
+  .thread::before,.thread::after{content:"";height:3px;flex:1;border-radius:3px;
+    background:repeating-linear-gradient(90deg,var(--coral) 0 10px,transparent 10px 16px)}
+  .thread .dot{width:14px;height:14px;border-radius:50%;background:var(--yellow);border:3px solid var(--ink);margin:0 8px;flex:none}
+  .hero h1{font-size:clamp(26px,6vw,40px);line-height:1.25;font-weight:900}
+  .hero h1 .hl{color:var(--coral)}
+  .hero p{color:var(--sub);font-weight:700;margin:8px 0 0;line-height:1.6}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:22px;
+    box-shadow:var(--shadow);padding:18px;margin-top:16px}
+  .card h2{font-size:21px;display:flex;align-items:center;gap:9px}
+  .badge{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;
+    padding:0 8px;border-radius:999px;background:var(--coral);color:#fff;font-size:14px;font-weight:800;flex:none}
+  .badge.teal{background:var(--teal)} .badge.violet{background:var(--violet)} .badge.yellow{background:var(--yellow);color:#4a3500}
+  .sub{color:var(--sub);font-weight:700;line-height:1.65}
+  label.f{display:block;font-weight:800;margin:14px 0 6px}
+  input[type=text]{width:100%;border:2px solid var(--line);border-radius:14px;background:var(--input);
+    padding:10px 14px;font-weight:700;outline:none}
+  input[type=text]:focus{border-color:var(--violet)}
+  input.code{text-transform:uppercase;letter-spacing:.35em;font-size:22px;text-align:center;font-weight:800}
+  .btn{border:2px solid var(--ink);border-radius:999px;padding:10px 20px;font-weight:800;
+    background:var(--card);box-shadow:0 4px 0 rgba(29,29,61,.25);transition:transform .08s,box-shadow .08s}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(29,29,61,.25)}
+  .btn.primary{background:var(--coral);color:#fff;border-color:var(--coral-d)}
+  .btn.teal{background:var(--teal);color:#fff;border-color:#00796e}
+  .btn.violet{background:var(--violet);color:#fff;border-color:#4c3fc4}
+  .btn.yellow{background:var(--yellow);color:#4a3500;border-color:#d99e00}
+  .btn.ghost{border-color:var(--line);box-shadow:none;color:var(--sub)}
+  .btn.big{width:100%;font-size:18px;padding:14px 20px;margin-top:14px}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .btn.small{min-height:40px;padding:6px 14px;font-size:14px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .row>*{flex:1}
+  .row .btn{flex:1}
+  .divider{display:flex;align-items:center;gap:12px;color:var(--sub);font-weight:800;margin:20px 0 4px}
+  .divider::before,.divider::after{content:"";height:2px;background:var(--line);flex:1;border-radius:2px}
+  .seg{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .seg button{flex:1;min-width:52px;border:2px solid var(--line);background:var(--card2);
+    border-radius:14px;font-weight:800;padding:10px 6px}
+  .seg button.on{background:var(--violet);color:#fff;border-color:#4c3fc4}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .step{background:var(--card2);border:2px solid var(--line);border-radius:16px;padding:12px}
+  .step b{display:block;margin-bottom:4px}
+  .step span{color:var(--sub);font-weight:700;font-size:14px;line-height:1.55;display:block}
+  @media(max-width:640px){.steps{grid-template-columns:1fr}}
+  .err{background:#ffe3e7;color:#a1122a;border:2px solid #ffb3bf;border-radius:16px;
+    padding:12px 16px;font-weight:800;margin-top:16px;line-height:1.6}
+  @media (prefers-color-scheme: dark){.err{background:#4a1622;color:#ffb3bf;border-color:#7a2436}}
+  .ok{background:#d9f6ef;color:#00695c;border:2px solid #8fe3d2;border-radius:16px;
+    padding:12px 16px;font-weight:800;margin-top:16px;line-height:1.6}
+  @media (prefers-color-scheme: dark){.ok{background:#0d3a34;color:#8fe3d2;border-color:#14665a}}
+  .roomcode{font-family:"Zen Maru Gothic",sans-serif;font-size:clamp(38px,10vw,56px);font-weight:900;
+    letter-spacing:.22em;text-align:center;color:var(--coral);margin:6px 0 2px;text-indent:.22em}
+  .pill{display:inline-flex;align-items:center;gap:7px;border:2px solid var(--line);background:var(--card2);
+    border-radius:999px;padding:5px 13px;font-weight:800;font-size:14px}
+  .pill .lamp{width:10px;height:10px;border-radius:50%;background:var(--yellow);flex:none}
+  .pill.on .lamp{background:var(--teal)}
+  .players{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+  .player{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);
+    background:var(--card2);border-radius:999px;padding:6px 14px 6px 7px;font-weight:800}
+  .player.off{opacity:.45}
+  .avatar{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:900;font-size:15px;flex:none;border:2px solid rgba(255,255,255,.7)}
+  .tag{font-size:11px;background:var(--yellow);color:#4a3500;border-radius:999px;padding:2px 8px;font-weight:800}
+  .tag.gray{background:var(--line);color:var(--sub)}
+  .hud{display:flex;gap:9px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .hearts{font-size:22px;letter-spacing:3px;color:var(--coral)}
+  .hearts .lost{color:var(--line)}
+  .lvdots{display:inline-flex;gap:5px;vertical-align:middle;margin-left:6px}
+  .lvdots i{width:13px;height:13px;border-radius:50%;background:var(--line);display:block}
+  .lvdots i.done{background:var(--teal)} .lvdots i.now{background:var(--yellow);border:2px solid var(--ink)}
+  .theme{text-align:center;padding:6px 2px 0}
+  .theme .tlabel{color:var(--sub);font-weight:800;font-size:14px}
+  .theme h2{font-size:clamp(24px,5.6vw,34px);justify-content:center;margin-top:2px}
+  .scale{margin:16px 4px 4px}
+  .scalebar{height:14px;border-radius:999px;border:2px solid var(--ink);
+    background:linear-gradient(90deg,#4dabf7,#63e6be,#ffe066,#ffa94d,#ff5468)}
+  .scaleends{display:flex;justify-content:space-between;font-weight:800;margin-top:7px;gap:10px}
+  .scaleends span:last-child{text-align:right}
+  .scaleends small{display:block;color:var(--sub)}
+  .mycard{margin:18px auto 4px;width:min(230px,70vw);aspect-ratio:5/6;border-radius:24px;position:relative;
+    background:linear-gradient(160deg,#ff8fa3,var(--coral) 55%,#d6336c);color:#fff;
+    border:3px solid #fff;box-shadow:0 10px 0 rgba(29,29,61,.2),0 18px 34px rgba(230,57,90,.35);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .mycard::before{content:"";position:absolute;top:14px;width:22px;height:22px;border-radius:50%;
+    background:var(--card);border:3px solid rgba(255,255,255,.85)}
+  .mycard .cap{font-weight:800;opacity:.92;margin-top:26px}
+  .mycard .num{font-family:"Zen Maru Gothic",sans-serif;font-size:96px;font-weight:900;line-height:1;
+    text-shadow:0 4px 0 rgba(0,0,0,.18)}
+  .mycard .range{font-weight:800;opacity:.92}
+  .entries{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .entry{display:flex;align-items:center;gap:11px;background:var(--card2);border:2px solid var(--line);
+    border-radius:18px;padding:10px 12px}
+  .entry.mine{border-color:var(--coral)}
+  .entry .pos{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:19px;width:30px;text-align:center;flex:none;color:var(--sub)}
+  .entry .main{flex:1;min-width:0}
+  .entry .who{font-weight:800;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .entry .hint{font-size:18px;font-weight:800;line-height:1.45;overflow-wrap:anywhere}
+  .entry .hint.wait{color:var(--sub);font-size:15px}
+  .entry .numchip{flex:none;width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+    font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:24px;background:var(--violet);color:#fff}
+  .entry .numchip.hidden{background:var(--line);color:var(--sub)}
+  .entry .numchip.good{background:var(--teal)} .entry .numchip.bad{background:var(--coral)}
+  .movebtns{display:flex;flex-direction:column;gap:5px;flex:none}
+  .movebtns button{width:44px;height:38px;border-radius:11px;border:2px solid var(--line);
+    background:var(--card);font-weight:900;font-size:16px;line-height:1}
+  .movebtns button:disabled{opacity:.35}
+  .chatbox{max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;
+    background:var(--card2);border:2px solid var(--line);border-radius:18px;padding:12px;margin-top:12px}
+  .msg{max-width:88%;padding:8px 13px;border-radius:16px;background:var(--card);border:2px solid var(--line);
+    font-weight:700;line-height:1.55;overflow-wrap:anywhere;align-self:flex-start}
+  .msg.me{align-self:flex-end;background:var(--violet);color:#fff;border-color:#4c3fc4}
+  .msg.sys{align-self:center;background:transparent;border:none;color:var(--sub);font-size:14px;text-align:center}
+  .msg b{display:block;font-size:12px;opacity:.75}
+  .chatrow{display:flex;gap:9px;margin-top:10px}
+  .chatrow input{flex:1;min-width:0}
+  .chatrow .btn{flex:none}
+  .resultbanner{text-align:center;border-radius:20px;padding:20px 14px;margin-top:16px;border:3px solid}
+  .resultbanner.win{background:#d9f6ef;border-color:var(--teal);color:#00594e}
+  .resultbanner.lose{background:#ffe3e7;border-color:var(--coral);color:#a1122a}
+  @media (prefers-color-scheme: dark){
+    .resultbanner.win{background:#0d3a34;color:#8fe3d2}
+    .resultbanner.lose{background:#4a1622;color:#ffb3bf}
+  }
+  .resultbanner h2{font-size:clamp(26px,6vw,36px);justify-content:center}
+  .resultbanner p{font-weight:800;margin:8px 0 0;line-height:1.65}
+  .center{text-align:center}
+  .mt{margin-top:14px}
+  .small{font-size:14px}
+  details.card summary{font-weight:900;font-size:18px;cursor:pointer;min-height:40px;display:flex;align-items:center}
+  details.card .sub{margin-top:8px}
+  .spin{display:inline-block;width:18px;height:18px;border-radius:50%;border:3px solid var(--line);
+    border-top-color:var(--coral);animation:sp 0.8s linear infinite;vertical-align:-3px;margin-right:8px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){.spin{animation:none}.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+"use strict";
+/* ================= お題 ================= */
+var THEMES = [
+ {t:"食べ物の人気度", lo:"人気がない", hi:"大人気", ex:["セロリ","納豆","ピーマン","豆腐","おにぎり","カレーライス","ハンバーグ","寿司","焼肉","ラーメン"]},
+ {t:"動物の大きさ", lo:"小さい", hi:"大きい", ex:["アリ","ハムスター","猫","柴犬","人間","馬","牛","ゾウ","キリン","シロナガスクジラ"]},
+ {t:"乗り物の速さ", lo:"遅い", hi:"速い", ex:["徒歩","自転車","バス","普通の車","高速バス","特急電車","新幹線","飛行機","ジェット戦闘機","ロケット"]},
+ {t:"怖いもの", lo:"怖くない", hi:"めちゃくちゃ怖い", ex:["ぬいぐるみ","暗い部屋","虫","雷","注射","高いところ","お化け屋敷","ジェットコースター","ホラー映画のクライマックス","本物の幽霊"]},
+ {t:"嬉しい出来事", lo:"ちょっと嬉しい", hi:"最高に嬉しい", ex:["10円拾った","信号が青だった","好きなお菓子が安かった","予定が早く終わった","臨時収入1万円","欲しかった物をもらえた","旅行が決まった","宝くじで10万円当たった","夢が叶った","宝くじで1億円当たった"]},
+ {t:"動物の強さ", lo:"弱い", hi:"強い", ex:["アリ","小鳥","猫","犬","人間","狼","ライオン","ゾウ","恐竜","ドラゴン"]},
+ {t:"ものの重さ", lo:"軽い", hi:"重い", ex:["羽","ティッシュ","スマホ","辞書","米10kg","人間","軽自動車","バス","飛行機","ビル"]},
+ {t:"贅沢なもの", lo:"庶民的", hi:"超贅沢", ex:["水道水","カップ麺","コンビニ弁当","回転寿司","焼肉食べ放題","高級ホテルの朝食","ブランドバッグ","高級車","豪邸","プライベートジェット"]},
+ {t:"便利な家電", lo:"あまり使わない", hi:"ないと困る", ex:["たこ焼き器","流しそうめん機","電動かき氷機","加湿器","電子レンジ","洗濯機","エアコン","冷蔵庫","スマホの充電器","冷蔵庫とエアコン両方"]},
+ {t:"かわいい動物", lo:"かわいくない", hi:"超かわいい", ex:["ゴキブリ","カメムシ","カラス","カエル","ハムスター","うさぎ","猫","柴犬の子犬","パンダの赤ちゃん","レッサーパンダ"]},
+ {t:"行きたい場所の遠さ", lo:"近い", hi:"遠い", ex:["近所の公園","隣の町","県庁所在地","東京","北海道","沖縄","韓国","ハワイ","ヨーロッパ","南極"]},
+ {t:"音の大きさ", lo:"静か", hi:"うるさい", ex:["雪の降る音","ささやき声","時計の針","普通の会話","掃除機","ドライヤー","救急車のサイレン","雷","花火の真下","ロケットの発射"]},
+ {t:"子供が喜ぶもの", lo:"喜ばない", hi:"大喜び", ex:["宿題","野菜炒め","新しい靴下","絵本","公園","アイスクリーム","おもちゃ","遊園地","サンタさんからのプレゼント","夢の国への旅行"]},
+ {t:"危険なもの", lo:"安全", hi:"危険", ex:["枕","スプーン","はさみ","包丁","自転車の二人乗り","台風の日に外出","崖のふち","毒キノコ","サメのいる海で泳ぐ","火山の火口"]},
+ {t:"休日の過ごし方の楽しさ", lo:"つまらない", hi:"最高に楽しい", ex:["一日中掃除","病院の待合室","雨の日の散歩","読書","映画鑑賞","友達とランチ","テーマパーク","温泉旅行","海外旅行","推しと一日デート"]},
+ {t:"欲しいプレゼントの嬉しさ", lo:"微妙", hi:"超嬉しい", ex:["使いかけの消しゴム","靴下","タオル","お菓子の詰め合わせ","図書カード","ゲームソフト","新しいスマホ","旅行券","車","家"]},
+ {t:"夏にしたいこと", lo:"したくない", hi:"絶対したい", ex:["こたつで鍋","雪かき","長袖でランニング","夕涼み","スイカ割り","花火大会","海水浴","キャンプ","南の島でバカンス","プライベートビーチで夏休み"]},
+ {t:"魔法が使えたらやりたいことのすごさ", lo:"地味", hi:"すごい", ex:["リモコンを手元に呼ぶ","部屋を一瞬で片付ける","宿題を終わらせる","空を飛ぶ","瞬間移動","時間を止める","病気を治す","天気を操る","不老不死","世界を平和にする"]},
+ {t:"人気のスポーツ（見る）", lo:"人気がない", hi:"大人気", ex:["マイナーな球技","ボウリング","卓球","バレーボール","バスケットボール","テニス","サッカー","野球","オリンピック決勝","ワールドカップ決勝"]},
+ {t:"スイーツの人気度", lo:"人気がない", hi:"大人気", ex:["甘くないゼリー","羊羹","プリン","シュークリーム","チーズケーキ","チョコレート","ショートケーキ","アイスクリーム","パンケーキ","高級パフェ"]},
+ {t:"仕事の大変さ", lo:"楽", hi:"大変", ex:["座って見てるだけ","簡単な事務作業","レジ打ち","接客業","引っ越し作業員","夜勤の看護師","消防士","宇宙飛行士","大統領","世界を救うヒーロー"]},
+ {t:"熱いもの", lo:"ぬるい", hi:"熱い", ex:["常温の水","ぬるいお茶","温かいスープ","お風呂","熱いコーヒー","揚げたての唐揚げ","サウナ","真夏のアスファルト","溶岩","太陽"]},
+ {t:"長いもの", lo:"短い", hi:"長い", ex:["まつげ","爪","鉛筆","定規","縄跳びの縄","電車","新幹線16両","万里の長城","地球一周","銀河"]},
+ {t:"有名人の人気度みたいなもの", lo:"無名", hi:"超有名", ex:["近所のおじさん","クラスの人気者","地元のゆるキャラ","地方のテレビタレント","全国区の芸人","国民的アイドル","世界的な映画スター","歴史上の偉人","神話の神様","全人類が知ってる存在"]}
+];
+var BOT_NAMES = ["ぴよ","もち","そら","はな","ゆき","りん","くも","あめ"];
+var COLORS = ["#ff5468","#00a99a","#6c5ce7","#f59f00","#1971c2","#e64980","#2f9e44","#9c36b5"];
+var MAX_LEVEL = 5, START_LIVES = 3, MAX_PLAYERS = 8;
+
+/* ================= 状態 ================= */
+var mode = "menu";           // menu | online | solo
+var role = null;             // host | guest | solo
+var myId = null;
+var myName = "";
+var soloBots = 3;
+var state = null;            // ゲーム状態（ホストは全情報、ゲストは自分の数字だけ）
+var peer = null, hostConn = null, guestConns = {};  // guestConns: playerId -> conn
+var roomCode = "";
+var connStatus = "";         // connecting | open | error
+var errorMsg = "", noticeMsg = "";
+var joinTimer = null;
+var botTimers = [];
+var clearInputs = {};        // 次回描画で復元しない入力id
+var lastChatLen = 0;
+
+function uid(){ return Math.random().toString(36).slice(2,10); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1));
+  var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function playerById(id){ if(!state) return null;
+  for(var i=0;i<state.players.length;i++) if(state.players[i].id===id) return state.players[i];
+  return null; }
+function entryById(id){ if(!state) return null;
+  for(var i=0;i<state.entries.length;i++) if(state.entries[i].id===id) return state.entries[i];
+  return null; }
+function isController(){ return role==="host" || role==="solo"; }
+
+function newState(){
+  return { phase:"lobby", level:1, lives:START_LIVES, themeIdx:-1, lastThemeIdx:-1,
+    players:[], entries:[], order:[], result:null, chat:[], round:0 };
+}
+function sysChat(text){ state.chat.push({name:"",text:text,sys:true}); trimChat(); }
+function trimChat(){ if(state.chat.length>60) state.chat = state.chat.slice(-60); }
+
+/* ================= ゲーム進行（ホスト／ソロ側で実行） ================= */
+function startRound(){
+  var idx;
+  do { idx = Math.floor(Math.random()*THEMES.length); } while(idx===state.lastThemeIdx && THEMES.length>1);
+  state.themeIdx = idx; state.lastThemeIdx = idx;
+  var nums = shuffle(Array.from({length:100},function(_,i){return i+1;}))
+    .slice(0, state.players.length);
+  state.entries = state.players.map(function(p,i){
+    return { id:uid(), playerId:p.id, number:nums[i], hint:"", submitted:false };
+  });
+  state.order = shuffle(state.entries.map(function(e){return e.id;}));
+  state.result = null;
+  state.phase = "hint";
+  state.round++;
+  sysChat("レベル"+state.level+" スタート！ お題は「"+THEMES[idx].t+"」");
+  scheduleBots();
+}
+function scheduleBots(){
+  botTimers.forEach(clearTimeout); botTimers = [];
+  if(!isController() || !state || state.phase!=="hint") return;
+  state.entries.forEach(function(e){
+    var p = playerById(e.playerId);
+    if(p && p.bot && !e.submitted){
+      var delay = 700 + Math.random()*1600;
+      botTimers.push(setTimeout(function(){
+        if(!state || state.phase!=="hint") return;
+        var cur = entryById(e.id);
+        if(!cur || cur.submitted) return;
+        cur.hint = botHint(cur.number);
+        cur.submitted = true;
+        afterHint();
+      }, delay));
+    }
+  });
+}
+function botHint(num){
+  var th = THEMES[state.themeIdx];
+  var i = Math.min(9, Math.floor((num-1)/10));
+  // たまに少しずらして人間らしく
+  if(Math.random()<0.25) i = Math.max(0, Math.min(9, i + (Math.random()<0.5?-1:1)));
+  return th.ex[i];
+}
+function afterHint(){
+  if(state.entries.every(function(e){return e.submitted;})){
+    state.phase = "order";
+    sysChat("全員のヒントが出そろったよ。小さい順に並べ替えよう！");
+  }
+  syncAndRender();
+}
+function reveal(){
+  var nums = state.order.map(function(id){ return entryById(id).number; });
+  var ok = true;
+  for(var i=1;i<nums.length;i++) if(nums[i] < nums[i-1]) ok = false;
+  state.result = { success: ok };
+  state.phase = "result";
+  sysChat(ok ? "成功！ きれいに小さい順に並んでた！" : "残念… 順番がずれていたところがあったよ");
+  syncAndRender();
+}
+function nextStep(){
+  if(!state.result) return;
+  if(state.result.success){
+    if(state.level >= MAX_LEVEL){ state.phase = "end"; state.result = {success:true, cleared:true}; }
+    else { state.level++; startRound(); }
+  } else {
+    state.lives--;
+    if(state.lives <= 0){ state.phase = "end"; state.result = {success:false, cleared:false}; }
+    else startRound();
+  }
+  syncAndRender();
+}
+function resetToLobby(){
+  state.phase = "lobby"; state.level = 1; state.lives = START_LIVES;
+  state.entries = []; state.order = []; state.result = null;
+  sysChat("ロビーに戻ったよ。もう一回遊べるよ！");
+  syncAndRender();
+}
+
+/* ホスト側アクション適用。fromId は送信者プレイヤーID */
+function applyAction(fromId, a){
+  if(!state || !a || !a.type) return;
+  var p = playerById(fromId);
+  if(a.type==="hint"){
+    if(state.phase!=="hint") return;
+    var e = entryById(a.entryId);
+    if(!e || e.playerId!==fromId) return;
+    var hint = String(a.hint||"").trim().slice(0,60);
+    if(!hint) return;
+    e.hint = hint; e.submitted = true;
+    afterHint(); return;
+  }
+  if(a.type==="move"){
+    if(state.phase!=="order") return;
+    var i = state.order.indexOf(a.entryId);
+    var j = i + (a.dir<0?-1:1);
+    if(i<0 || j<0 || j>=state.order.length) return;
+    var t = state.order[i]; state.order[i]=state.order[j]; state.order[j]=t;
+    syncAndRender(); return;
+  }
+  if(a.type==="moveTo"){
+    if(state.phase!=="order") return;
+    var from = state.order.indexOf(a.entryId);
+    var to = Math.max(0, Math.min(state.order.length-1, a.index|0));
+    if(from<0) return;
+    var moved = state.order.splice(from,1)[0];
+    state.order.splice(to,0,moved);
+    syncAndRender(); return;
+  }
+  if(a.type==="chat"){
+    var text = String(a.text||"").trim().slice(0,200);
+    if(!text || !p) return;
+    state.chat.push({name:p.name, text:text, from:fromId});
+    trimChat(); syncAndRender(); return;
+  }
+  // 以下はホスト（進行役）だけ
+  if(!p || !p.host) return;
+  if(a.type==="start"){
+    if(state.phase!=="lobby" || state.players.length<2) return;
+    state.level = 1; state.lives = START_LIVES;
+    startRound(); syncAndRender(); return;
+  }
+  if(a.type==="forceOrder"){
+    if(state.phase!=="hint") return;
+    state.phase = "order";
+    sysChat("並べ替えフェーズへ進んだよ");
+    syncAndRender(); return;
+  }
+  if(a.type==="rerollTheme"){
+    if(state.phase!=="hint") return;
+    var idx;
+    do { idx = Math.floor(Math.random()*THEMES.length); } while(idx===state.themeIdx);
+    state.themeIdx = idx; state.lastThemeIdx = idx;
+    state.entries.forEach(function(e){ if(!playerById(e.playerId).bot){ e.hint=""; e.submitted=false; }
+      else { e.hint=""; e.submitted=false; } });
+    sysChat("お題を変更！ 新しいお題は「"+THEMES[idx].t+"」");
+    scheduleBots(); syncAndRender(); return;
+  }
+  if(a.type==="reveal"){ if(state.phase==="order") reveal(); return; }
+  if(a.type==="next"){ if(state.phase==="result") nextStep(); return; }
+  if(a.type==="toLobby"){ resetToLobby(); return; }
+  if(a.type==="addBot"){
+    if(state.phase!=="lobby" || state.players.length>=MAX_PLAYERS) return;
+    var used = state.players.map(function(x){return x.name;});
+    var name = BOT_NAMES.filter(function(n){return used.indexOf(n)<0;})[0] || ("ボット"+uid().slice(0,3));
+    state.players.push({id:"bot-"+uid(), name:name, bot:true, host:false, connected:true});
+    sysChat(name+"（ボット）が参加したよ");
+    syncAndRender(); return;
+  }
+  if(a.type==="removeBot"){
+    if(state.phase!=="lobby") return;
+    for(var k=state.players.length-1;k>=0;k--){
+      if(state.players[k].bot){ sysChat(state.players[k].name+"（ボット）が退出したよ");
+        state.players.splice(k,1); break; }
+    }
+    syncAndRender(); return;
+  }
+}
+
+/* 自分が操作するときの入口 */
+function dispatch(a){
+  if(role==="guest"){
+    if(hostConn && hostConn.open) hostConn.send({kind:"action", action:a});
+  } else {
+    applyAction(myId, a);
+  }
+}
+
+/* ================= オンライン（PeerJS） ================= */
+function peerIdFor(code){ return "ito-saku-v1-" + code.toLowerCase(); }
+function genCode(){
+  var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", s = "";
+  for(var i=0;i<6;i++) s += chars[Math.floor(Math.random()*chars.length)];
+  return s;
+}
+function personalized(forId){
+  var copy = JSON.parse(JSON.stringify(state));
+  if(copy.phase!=="result" && copy.phase!=="end"){
+    copy.entries.forEach(function(e){ if(e.playerId!==forId) e.number = null; });
+  }
+  return copy;
+}
+function broadcast(){
+  if(role!=="host") return;
+  Object.keys(guestConns).forEach(function(pid){
+    var c = guestConns[pid];
+    if(c && c.open) c.send({kind:"state", state:personalized(pid)});
+  });
+}
+function syncAndRender(){ broadcast(); render(); }
+
+function cleanupPeer(){
+  botTimers.forEach(clearTimeout); botTimers = [];
+  if(joinTimer){ clearTimeout(joinTimer); joinTimer = null; }
+  try{ if(hostConn) hostConn.close(); }catch(e){}
+  Object.keys(guestConns).forEach(function(k){ try{guestConns[k].close();}catch(e){} });
+  guestConns = {}; hostConn = null;
+  try{ if(peer) peer.destroy(); }catch(e){}
+  peer = null;
+}
+function backToMenu(msg){
+  cleanupPeer();
+  mode = "menu"; role = null; state = null; myId = null; roomCode = ""; connStatus = "";
+  errorMsg = msg || ""; noticeMsg = "";
+  render();
+}
+
+function createRoom(){
+  errorMsg = ""; noticeMsg = "";
+  if(typeof Peer === "undefined"){
+    errorMsg = "オンライン接続の部品を読み込めなかったよ。通信環境を確認して、ページを開き直してみて。";
+    render(); return;
+  }
+  cleanupPeer();
+  roomCode = genCode();
+  mode = "online"; role = "host"; connStatus = "connecting";
+  myId = "host-" + uid();
+  state = newState();
+  state.players.push({id:myId, name:myName, host:true, bot:false, connected:true});
+  sysChat(myName+" が部屋を作ったよ。友達に部屋コードを教えてね！");
+  render();
+  peer = new Peer(peerIdFor(roomCode), {debug:0});
+  peer.on("open", function(){
+    connStatus = "open"; render();
+  });
+  peer.on("connection", function(conn){
+    conn.on("data", function(data){ onGuestData(conn, data); });
+    conn.on("close", function(){ onGuestClose(conn); });
+    conn.on("error", function(){ onGuestClose(conn); });
+  });
+  peer.on("error", function(err){
+    if(err && err.type==="unavailable-id"){
+      // コードが衝突したら作り直す
+      createRoom(); return;
+    }
+    if(connStatus!=="open"){
+      backToMenu("部屋を作れなかったよ（"+(err&&err.type?err.type:"接続エラー")+"）。もう一度試してみて。");
+    }
+  });
+}
+function onGuestData(conn, data){
+  if(!data) return;
+  if(data.kind==="join"){
+    if(state.players.length >= MAX_PLAYERS){
+      conn.send({kind:"reject", message:"部屋が満員だよ（最大"+MAX_PLAYERS+"人）"});
+      setTimeout(function(){ try{conn.close();}catch(e){} }, 300);
+      return;
+    }
+    var name = String(data.name||"ゲスト").trim().slice(0,12) || "ゲスト";
+    var pid = "guest-" + uid();
+    conn._playerId = pid;
+    guestConns[pid] = conn;
+    state.players.push({id:pid, name:name, host:false, bot:false, connected:true});
+    sysChat(name+" が入室したよ！");
+    conn.send({kind:"welcome", playerId:pid, code:roomCode});
+    syncAndRender();
+    return;
+  }
+  if(data.kind==="action" && conn._playerId){
+    applyAction(conn._playerId, data.action);
+  }
+}
+function onGuestClose(conn){
+  var pid = conn._playerId;
+  if(!pid || !state) return;
+  delete guestConns[pid];
+  var p = playerById(pid);
+  if(!p) return;
+  if(state.phase==="lobby"){
+    state.players = state.players.filter(function(x){return x.id!==pid;});
+    sysChat(p.name+" が退出したよ");
+  } else {
+    p.connected = false;
+    sysChat(p.name+" の接続が切れたよ");
+  }
+  syncAndRender();
+}
+
+function joinRoom(code){
+  errorMsg = ""; noticeMsg = "";
+  if(typeof Peer === "undefined"){
+    errorMsg = "オンライン接続の部品を読み込めなかったよ。通信環境を確認して、ページを開き直してみて。";
+    render(); return;
+  }
+  cleanupPeer();
+  roomCode = code;
+  mode = "online"; role = "guest"; connStatus = "connecting";
+  state = null; myId = null;
+  render();
+  peer = new Peer({debug:0});
+  joinTimer = setTimeout(function(){
+    if(connStatus==="connecting"){
+      backToMenu("部屋につながれなかったよ。部屋コードが合っているか、ホストが部屋を開いているか確認してみて。");
+    }
+  }, 15000);
+  peer.on("open", function(){
+    hostConn = peer.connect(peerIdFor(code), {reliable:true});
+    hostConn.on("open", function(){
+      hostConn.send({kind:"join", name:myName});
+    });
+    hostConn.on("data", function(data){
+      if(!data) return;
+      if(data.kind==="welcome"){
+        myId = data.playerId; connStatus = "open";
+        if(joinTimer){ clearTimeout(joinTimer); joinTimer = null; }
+        render();
+      } else if(data.kind==="state"){
+        state = data.state; render();
+      } else if(data.kind==="reject"){
+        backToMenu(data.message || "入室できなかったよ。");
+      }
+    });
+    hostConn.on("close", function(){
+      if(mode==="online" && role==="guest"){
+        backToMenu("ホストとの接続が切れたよ。部屋コードを入れて入り直してみて。");
+      }
+    });
+    hostConn.on("error", function(){
+      if(connStatus==="connecting"){
+        backToMenu("部屋につながれなかったよ。部屋コードを確認してみて。");
+      }
+    });
+  });
+  peer.on("error", function(err){
+    if(err && err.type==="peer-unavailable"){
+      backToMenu("その部屋コードの部屋が見つからなかったよ。コードを確認してね。");
+    } else if(connStatus==="connecting"){
+      backToMenu("接続でエラーが起きたよ（"+(err&&err.type?err.type:"不明")+"）。もう一度試してみて。");
+    }
+  });
+}
+
+/* ================= 1人練習 ================= */
+function startSolo(){
+  cleanupPeer();
+  errorMsg = ""; noticeMsg = "";
+  mode = "solo"; role = "solo"; connStatus = "open"; roomCode = "";
+  myId = "me-" + uid();
+  state = newState();
+  state.players.push({id:myId, name:myName, host:true, bot:false, connected:true});
+  for(var i=0;i<soloBots;i++){
+    state.players.push({id:"bot-"+uid(), name:BOT_NAMES[i], bot:true, host:false, connected:true});
+  }
+  sysChat("練習モード開始！ ボット"+soloBots+"人と協力してね");
+  state.level = 1; state.lives = START_LIVES;
+  startRound();
+  render();
+}
+
+/* ================= 描画 ================= */
+var app = document.getElementById("app");
+
+function avatarHtml(p, idx){
+  var c = COLORS[idx % COLORS.length];
+  return '<span class="avatar" style="background:'+c+'">'+esc(p.name.slice(0,1))+"</span>";
+}
+function playersHtml(){
+  return '<div class="players">' + state.players.map(function(p,i){
+    var tags = "";
+    if(p.host) tags += '<span class="tag">ホスト</span>';
+    if(p.bot) tags += '<span class="tag gray">ボット</span>';
+    if(p.id===myId) tags += '<span class="tag gray">あなた</span>';
+    if(!p.connected) tags += '<span class="tag gray">切断中</span>';
+    return '<span class="player'+(p.connected?"":" off")+'">'+avatarHtml(p,i)+esc(p.name)+tags+"</span>";
+  }).join("") + "</div>";
+}
+function hudHtml(){
+  var hearts = "";
+  for(var i=0;i<START_LIVES;i++)
+    hearts += '<span class="'+(i<state.lives?"":"lost")+'">♥</span>';
+  var dots = "";
+  for(var lv=1;lv<=MAX_LEVEL;lv++){
+    var cls = lv<state.level ? "done" : (lv===state.level ? "now" : "");
+    dots += '<i class="'+cls+'"></i>';
+  }
+  return '<div class="hud"><span class="pill">レベル '+state.level+' / '+MAX_LEVEL+
+    '<span class="lvdots">'+dots+'</span></span>'+
+    '<span class="pill">ライフ <span class="hearts">'+hearts+"</span></span></div>";
+}
+function themeHtml(){
+  var th = THEMES[state.themeIdx];
+  return '<div class="theme"><div class="tlabel">お題</div><h2>'+esc(th.t)+'</h2>'+
+    '<div class="scale"><div class="scalebar"></div><div class="scaleends">'+
+    '<span><small>1 に近い</small>'+esc(th.lo)+'</span>'+
+    '<span><small>100 に近い</small>'+esc(th.hi)+'</span></div></div></div>';
+}
+function myEntry(){
+  if(!state) return null;
+  for(var i=0;i<state.entries.length;i++)
+    if(state.entries[i].playerId===myId) return state.entries[i];
+  return null;
+}
+function entryRow(e, pos, opts){
+  opts = opts || {};
+  var p = playerById(e.playerId);
+  var idx = state.players.indexOf(p);
+  var mine = e.playerId===myId;
+  var showNum = mine || state.phase==="result" || state.phase==="end";
+  var numHtml;
+  if(showNum && e.number!=null){
+    var cls = "numchip";
+    if(opts.mark) cls += opts.mark;
+    numHtml = '<div class="'+cls+'">'+e.number+"</div>";
+  } else {
+    numHtml = '<div class="numchip hidden">?</div>';
+  }
+  var hintHtml = e.submitted
+    ? '<div class="hint">「'+esc(e.hint)+'」</div>'
+    : '<div class="hint wait">ヒントを考え中…</div>';
+  var move = "";
+  if(opts.movable){
+    move = '<div class="movebtns">'+
+      '<button data-action="move" data-id="'+e.id+'" data-dir="-1" aria-label="上へ" '+(pos===0?"disabled":"")+'>▲</button>'+
+      '<button data-action="move" data-id="'+e.id+'" data-dir="1" aria-label="下へ" '+(pos===state.order.length-1?"disabled":"")+'>▼</button></div>';
+  }
+  return '<div class="entry'+(mine?" mine":"")+'" '+(opts.movable?'draggable="true" data-drag="'+e.id+'"':"")+'>'+
+    (opts.showPos?'<div class="pos">'+(pos+1)+"</div>":"")+
+    avatarHtml(p, idx)+
+    '<div class="main"><div class="who">'+esc(p.name)+(mine?'<span class="tag gray">あなた</span>':"")+"</div>"+hintHtml+"</div>"+
+    numHtml + move + "</div>";
+}
+function chatHtml(){
+  var msgs = state.chat.map(function(m){
+    if(m.sys) return '<div class="msg sys">'+esc(m.text)+"</div>";
+    var me = m.from===myId;
+    return '<div class="msg'+(me?" me":"")+'">'+(me?"":"<b>"+esc(m.name)+"</b>")+esc(m.text)+"</div>";
+  }).join("");
+  return '<div class="chatbox" id="chatbox">'+msgs+"</div>"+
+    '<form class="chatrow" data-form="chat">'+
+    '<input type="text" id="chat-input" maxlength="200" placeholder="相談メッセージを送る" autocomplete="off">'+
+    '<button class="btn violet" type="submit">送信</button></form>';
+}
+function leaveBtn(label){
+  return '<button class="btn ghost small mt" data-action="leave">'+esc(label||"退出してトップへ")+"</button>";
+}
+
+function menuHtml(){
+  var seg = [2,3,4,5,6].map(function(n){
+    return '<button type="button" data-action="soloBots" data-n="'+n+'" class="'+(soloBots===n?"on":"")+'">'+n+"人</button>";
+  }).join("");
+  return ''+
+  '<div class="hero"><div class="thread"><span class="dot"></span></div>'+
+  '<h1>数字を<span class="hl">言葉</span>で伝えて、<br>小さい順に並べよう</h1>'+
+  '<p>1〜100の数字カードが各自に配られる協力ゲーム。<br>自分の数字は言わずに、お題に沿った例えでヒントを出し合おう。</p></div>'+
+
+  (errorMsg?'<div class="err">'+esc(errorMsg)+"</div>":"")+
+  (noticeMsg?'<div class="ok">'+esc(noticeMsg)+"</div>":"")+
+
+  '<div class="card"><h2><span class="badge">1</span>あなたの名前</h2>'+
+  '<label class="f" for="name-input">友達に表示される名前</label>'+
+  '<input type="text" id="name-input" maxlength="12" placeholder="例：さくちゃん" autocomplete="off" value="'+esc(myName)+'"></div>'+
+
+  '<div class="card"><h2><span class="badge teal">2</span>友達とオンラインで遊ぶ</h2>'+
+  '<p class="sub">ホストが部屋を作って6文字の部屋コードを友達に教えてね。友達はこのページを開いてコードを入れるだけで入室できるよ（2〜'+MAX_PLAYERS+'人）。</p>'+
+  '<button class="btn primary big" data-action="create">部屋を作る（ホスト）</button>'+
+  '<div class="divider">友達の部屋に入る</div>'+
+  '<label class="f" for="code-input">部屋コード</label>'+
+  '<input type="text" id="code-input" class="code" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters">'+
+  '<button class="btn teal big" data-action="join">コードを入れて入室する</button></div>'+
+
+  '<div class="card"><h2><span class="badge violet">3</span>1人で練習する</h2>'+
+  '<p class="sub">ボットと協力してルールを覚えよう。ボットの人数を選んでね。</p>'+
+  '<div class="seg">'+seg+"</div>"+
+  '<button class="btn violet big" data-action="solo">練習をはじめる</button></div>'+
+
+  '<details class="card"><summary>遊び方</summary>'+
+  '<div class="steps">'+
+  '<div class="step"><b>① ヒントを出す</b><span>自分の数字カードを見て、お題のスケールで例えると何か、言葉で表そう。数字そのものは言っちゃダメ。</span></div>'+
+  '<div class="step"><b>② 相談して並べる</b><span>全員のヒントを見て、チャットで相談しながら小さい順だと思う並びにカードを動かそう。</span></div>'+
+  '<div class="step"><b>③ 判定</b><span>並びが合っていればレベルアップ。間違えるとライフが1つ減る。レベル'+MAX_LEVEL+'クリアで全員勝利！</span></div>'+
+  "</div></details>";
+}
+
+function lobbyHtml(){
+  var isHost = role==="host";
+  var head = "";
+  if(mode==="online"){
+    head = '<div class="card center"><span class="pill '+(connStatus==="open"?"on":"")+'">'+
+      '<span class="lamp"></span>'+(connStatus==="open"?"接続中":"接続しています…")+"</span>"+
+      '<p class="sub mt">部屋コードを友達に教えて、このページでコードを入れて入室してもらってね</p>'+
+      '<div class="roomcode">'+esc(roomCode)+"</div>"+
+      '<button class="btn yellow" data-action="copyCode">部屋コードをコピー</button>'+
+      (noticeMsg?'<div class="ok">'+esc(noticeMsg)+"</div>":"")+"</div>";
+  }
+  var controls = "";
+  if(isController()){
+    var canStart = state.players.length>=2;
+    controls = '<div class="row mt">'+
+      '<button class="btn small" data-action="addBot" '+(state.players.length>=MAX_PLAYERS?"disabled":"")+'>ボットを追加</button>'+
+      '<button class="btn small" data-action="removeBot">ボットを減らす</button></div>'+
+      '<button class="btn primary big" data-action="start" '+(canStart?"":"disabled")+'>'+
+      (canStart ? "ゲームスタート（"+state.players.length+"人）" : "あと1人以上必要だよ")+"</button>"+
+      '<p class="sub small center mt">レベル'+MAX_LEVEL+'クリアを目指そう。ライフは'+START_LIVES+'つ。</p>';
+  } else {
+    controls = '<p class="sub center mt"><span class="spin"></span>ホストがゲームを開始するのを待っているよ…</p>';
+  }
+  return head +
+    '<div class="card"><h2><span class="badge teal">●</span>参加者（'+state.players.length+" / "+MAX_PLAYERS+'人）</h2>'+
+    playersHtml() + controls + "</div>"+
+    '<div class="card"><h2><span class="badge violet">話</span>チャット</h2>'+chatHtml()+"</div>"+
+    '<div class="center">'+leaveBtn("部屋を出る")+"</div>";
+}
+
+function hintHtml(){
+  var me = myEntry();
+  var done = state.entries.filter(function(e){return e.submitted;}).length;
+  var myCard = "";
+  if(me){
+    myCard = '<div class="mycard"><div class="cap">あなたの数字</div><div class="num">'+me.number+
+      '</div><div class="range">1 〜 100</div></div>'+
+      '<p class="sub center mt">この数字を、お題のスケールで例えると？<br>数字そのものは言わずに、言葉で表してね。</p>'+
+      '<form data-form="hint"><label class="f" for="hint-input">あなたのヒント</label>'+
+      '<div class="chatrow" style="margin-top:0"><input type="text" id="hint-input" maxlength="60" '+
+      'placeholder="例：カレーライス" autocomplete="off" value="'+esc(me.submitted?me.hint:"")+'">'+
+      '<button class="btn primary" type="submit">'+(me.submitted?"変更する":"出す")+"</button></div></form>";
+  }
+  var list = state.entries.map(function(e){ return entryRow(e,0,{}); }).join("");
+  var controls = "";
+  if(isController()){
+    controls = '<div class="row mt">'+
+      '<button class="btn small" data-action="reroll">お題を変える</button>'+
+      '<button class="btn small teal" data-action="forceOrder">並べ替えへ進む</button></div>';
+  }
+  return '<div class="card">'+hudHtml()+themeHtml()+myCard+"</div>"+
+    '<div class="card"><h2><span class="badge">?</span>みんなのヒント（'+done+" / "+state.entries.length+'）</h2>'+
+    '<div class="entries">'+list+"</div>"+controls+"</div>"+
+    '<div class="card"><h2><span class="badge violet">話</span>チャット</h2>'+chatHtml()+"</div>"+
+    '<div class="center">'+leaveBtn()+"</div>";
+}
+
+function orderHtml(){
+  var list = state.order.map(function(id,i){
+    return entryRow(entryById(id), i, {movable:true, showPos:true});
+  }).join("");
+  var controls = isController()
+    ? '<button class="btn primary big" data-action="reveal">この並びで判定する</button>'
+    : '<p class="sub center mt">並び替えは誰でもできるよ。判定はホストが押すね。</p>';
+  return '<div class="card">'+hudHtml()+themeHtml()+
+    '<p class="sub center mt">ヒントの小さい順（1に近い順）に並べ替えよう。<br>▲▼ボタンかドラッグで動かせるよ。</p>'+
+    '<div class="entries" id="order-list">'+list+"</div>"+controls+"</div>"+
+    '<div class="card"><h2><span class="badge violet">話</span>相談チャット</h2>'+chatHtml()+"</div>"+
+    '<div class="center">'+leaveBtn()+"</div>";
+}
+
+function resultHtml(){
+  var ok = state.result && state.result.success;
+  var nums = state.order.map(function(id){ return entryById(id).number; });
+  var list = state.order.map(function(id,i){
+    var bad = (i>0 && nums[i]<nums[i-1]) || (i<nums.length-1 && nums[i+1]<nums[i]);
+    return entryRow(entryById(id), i, {showPos:true, mark: ok?" good":(bad?" bad":"")});
+  }).join("");
+  var sorted = state.entries.slice().sort(function(a,b){return a.number-b.number;});
+  var correct = sorted.map(function(e){
+    var p = playerById(e.playerId);
+    return esc(p.name)+"「"+esc(e.hint||"（ヒントなし）")+"」"+e.number;
+  }).join(" → ");
+  var nextLabel, msg;
+  if(ok){
+    msg = state.level>=MAX_LEVEL ? "最終レベルクリア！" : "レベル"+(state.level+1)+"へ進もう";
+    nextLabel = state.level>=MAX_LEVEL ? "結果を見る" : "次のレベルへ";
+  } else {
+    msg = state.lives-1<=0 ? "ライフがなくなっちゃった…" :
+      "ライフが1つ減って残り"+(state.lives-1)+"つ。同じレベルにもう一度挑戦！";
+    nextLabel = state.lives-1<=0 ? "結果を見る" : "もう一度挑戦する";
+  }
+  var controls = isController()
+    ? '<button class="btn primary big" data-action="next">'+nextLabel+"</button>"
+    : '<p class="sub center mt"><span class="spin"></span>ホストが次へ進めるのを待っているよ…</p>';
+  return '<div class="card">'+hudHtml()+themeHtml()+
+    '<div class="resultbanner '+(ok?"win":"lose")+'"><h2>'+(ok?"成功！":"残念…")+"</h2><p>"+esc(msg)+"</p></div>"+
+    '<div class="entries">'+list+"</div>"+
+    '<p class="sub mt"><b>正しい順番：</b><br>'+correct+"</p>"+controls+"</div>"+
+    '<div class="card"><h2><span class="badge violet">話</span>チャット</h2>'+chatHtml()+"</div>"+
+    '<div class="center">'+leaveBtn()+"</div>";
+}
+
+function endHtml(){
+  var cleared = state.result && state.result.cleared;
+  var controls = isController()
+    ? '<button class="btn primary big" data-action="toLobby">ロビーに戻ってもう一回</button>'
+    : '<p class="sub center mt"><span class="spin"></span>ホストがロビーに戻すのを待っているよ…</p>';
+  return '<div class="card center">'+hudHtml()+
+    '<div class="resultbanner '+(cleared?"win":"lose")+'"><h2>'+
+    (cleared?"全員でクリア！":"ゲームオーバー")+"</h2><p>"+
+    (cleared ? "レベル"+MAX_LEVEL+"まで到達！ みんなの感覚がぴったり合ってたね。"
+             : "レベル"+state.level+"でライフが尽きちゃった。次こそクリアしよう！")+
+    "</p></div>"+playersHtml()+controls+"</div>"+
+    '<div class="card"><h2><span class="badge violet">話</span>チャット</h2>'+chatHtml()+"</div>"+
+    '<div class="center">'+leaveBtn()+"</div>";
+}
+
+function connectingHtml(){
+  return '<div class="card center"><p class="sub"><span class="spin"></span>'+
+    (role==="host" ? "部屋を作っているよ…" : "部屋コード "+esc(roomCode)+" の部屋につないでいるよ…")+"</p>"+
+    leaveBtn("キャンセル")+"</div>";
+}
+
+function render(){
+  // 入力中の文字とフォーカスを保持
+  var saved = {}, activeId = null, selStart = null;
+  app.querySelectorAll("input[type=text]").forEach(function(inp){
+    if(inp.id && !clearInputs[inp.id]) saved[inp.id] = inp.value;
+    if(document.activeElement === inp){ activeId = inp.id;
+      try{ selStart = inp.selectionStart; }catch(e){} }
+  });
+  clearInputs = {};
+
+  var html;
+  if(mode==="menu") html = menuHtml();
+  else if(!state) html = connectingHtml();
+  else if(state.phase==="lobby") html = lobbyHtml();
+  else if(state.phase==="hint") html = hintHtml();
+  else if(state.phase==="order") html = orderHtml();
+  else if(state.phase==="result") html = resultHtml();
+  else html = endHtml();
+  app.innerHTML = html;
+
+  Object.keys(saved).forEach(function(id){
+    var el = document.getElementById(id);
+    if(el && el.value !== saved[id]) el.value = saved[id];
+  });
+  if(activeId){
+    var el2 = document.getElementById(activeId);
+    if(el2){ el2.focus();
+      if(selStart!=null){ try{ el2.setSelectionRange(selStart, selStart); }catch(e){} } }
+  }
+  var box = document.getElementById("chatbox");
+  if(box && state && state.chat.length !== lastChatLen){
+    box.scrollTop = box.scrollHeight;
+  }
+  lastChatLen = state ? state.chat.length : 0;
+}
+
+/* ================= 操作 ================= */
+function readName(){
+  var el = document.getElementById("name-input");
+  var v = el ? el.value.trim().slice(0,12) : "";
+  myName = v || "ゲスト";
+  return myName;
+}
+app.addEventListener("click", function(ev){
+  var btn = ev.target.closest("[data-action]");
+  if(!btn || btn.disabled) return;
+  var a = btn.getAttribute("data-action");
+  if(a==="create"){ readName(); createRoom(); }
+  else if(a==="join"){
+    readName();
+    var codeEl = document.getElementById("code-input");
+    var code = codeEl ? codeEl.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"") : "";
+    if(code.length!==6){
+      errorMsg = "部屋コードは6文字だよ。友達に教えてもらったコードを確認してね。";
+      render(); return;
+    }
+    joinRoom(code);
+  }
+  else if(a==="solo"){ readName(); if(myName==="ゲスト") myName="あなた"; startSolo(); }
+  else if(a==="soloBots"){ soloBots = parseInt(btn.getAttribute("data-n"),10)||3; render(); }
+  else if(a==="copyCode"){
+    var done = function(){ noticeMsg = "部屋コード「"+roomCode+"」をコピーしたよ。友達に送ってね！"; render(); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(roomCode).then(done, function(){
+        noticeMsg = "コピーできなかったので、コード「"+roomCode+"」をそのまま友達に教えてね。"; render();
+      });
+    } else {
+      noticeMsg = "部屋コードは「"+roomCode+"」だよ。友達に教えてね。"; render();
+    }
+  }
+  else if(a==="leave"){ backToMenu(""); }
+  else if(a==="start"){ dispatch({type:"start"}); }
+  else if(a==="addBot"){ dispatch({type:"addBot"}); }
+  else if(a==="removeBot"){ dispatch({type:"removeBot"}); }
+  else if(a==="reroll"){ dispatch({type:"rerollTheme"}); }
+  else if(a==="forceOrder"){ dispatch({type:"forceOrder"}); }
+  else if(a==="reveal"){ dispatch({type:"reveal"}); }
+  else if(a==="next"){ dispatch({type:"next"}); }
+  else if(a==="toLobby"){ dispatch({type:"toLobby"}); }
+  else if(a==="move"){
+    dispatch({type:"move", entryId:btn.getAttribute("data-id"),
+      dir:parseInt(btn.getAttribute("data-dir"),10)});
+  }
+});
+app.addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var form = ev.target.closest("[data-form]");
+  if(!form) return;
+  var kind = form.getAttribute("data-form");
+  if(kind==="hint"){
+    var inp = document.getElementById("hint-input");
+    var me = myEntry();
+    if(inp && me && inp.value.trim()){
+      dispatch({type:"hint", entryId:me.id, hint:inp.value.trim()});
+    }
+  } else if(kind==="chat"){
+    var cin = document.getElementById("chat-input");
+    if(cin && cin.value.trim()){
+      clearInputs["chat-input"] = true;
+      dispatch({type:"chat", text:cin.value.trim()});
+    }
+  }
+});
+/* ドラッグで並べ替え（PC向け） */
+var dragId = null;
+app.addEventListener("dragstart", function(ev){
+  var row = ev.target.closest("[data-drag]");
+  if(row){ dragId = row.getAttribute("data-drag");
+    if(ev.dataTransfer) ev.dataTransfer.effectAllowed = "move"; }
+});
+app.addEventListener("dragover", function(ev){
+  if(dragId && ev.target.closest("[data-drag]")) ev.preventDefault();
+});
+app.addEventListener("drop", function(ev){
+  var row = ev.target.closest("[data-drag]");
+  if(!row || !dragId || !state) return;
+  ev.preventDefault();
+  var targetId = row.getAttribute("data-drag");
+  var idx = state.order.indexOf(targetId);
+  if(idx>=0 && targetId!==dragId) dispatch({type:"moveTo", entryId:dragId, index:idx});
+  dragId = null;
+});
+app.addEventListener("dragend", function(){ dragId = null; });
+
+render();
+</script>
+</body>
+</html>
